@@ -1,4 +1,4 @@
-"""Unified VoiceProvider interface with env-switched Gemini 2.5 Flash and Local Whisper."""
+"""Unified VoiceProvider interface with env-switched Gemini and Local Whisper."""
 
 from abc import ABC, abstractmethod
 from datetime import timedelta
@@ -259,7 +259,7 @@ class LocalWhisperProvider(VoiceProvider):
 
 
 class GeminiVoiceProvider(VoiceProvider):
-    """Gemini 2.5 Flash multimodal audio + structured NLU JSON provider."""
+    """Gemini multimodal audio + structured NLU JSON provider."""
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings

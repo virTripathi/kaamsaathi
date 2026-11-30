@@ -257,7 +257,7 @@ def test_gdpr_scrubber_blocks_accidental_pii() -> None:
 
     scrubbed = sanitize_fields(
         {
-            "model": "gemini-2.5-flash",
+            "model": "gemini-3.5-flash-lite",
             "transcript": "Ramesh se 800 rupaye",
             "customer_name": "Ramesh Sharma",
             "api_key": "AIza-secret",
@@ -265,7 +265,7 @@ def test_gdpr_scrubber_blocks_accidental_pii() -> None:
             "duration_ms": 120.5,
         }
     )
-    assert scrubbed["model"] == "gemini-2.5-flash"
+    assert scrubbed["model"] == "gemini-3.5-flash-lite"
     assert scrubbed["duration_ms"] == 120.5
     assert scrubbed["transcript"] == "[REDACTED_GDPR]"
     assert scrubbed["customer_name"] == "[REDACTED_GDPR]"
@@ -285,7 +285,7 @@ def test_gemini_third_party_call_logs_model_and_trace_id(tmp_path: Path, monkeyp
     settings = Settings(
         voice_provider="gemini",
         gemini_api_key="dummy-key-for-mock",
-        gemini_model="gemini-2.5-flash",
+        gemini_model="gemini-3.5-flash-lite",
         database_path=str(db_file),
         frontend_dist_dir=str(tmp_path / "missing_dist"),
     )
@@ -315,7 +315,7 @@ def test_gemini_third_party_call_logs_model_and_trace_id(tmp_path: Path, monkeyp
                 files={"audio": ("clip.webm", b"fake-audio-bytes", "audio/webm")},
             )
         assert res.status_code == 200
-        assert res.json()["provider"] == "gemini:gemini-2.5-flash"
+        assert res.json()["provider"] == "gemini:gemini-3.5-flash-lite"
         assert res.json()["trace_id"] == "gem-trace-9988"
 
     logs = [_json.loads(fmt.format(rec)) for rec in caplog.records]
@@ -323,9 +323,9 @@ def test_gemini_third_party_call_logs_model_and_trace_id(tmp_path: Path, monkeyp
     tp_resps = [e for e in logs if e.get("trace_id") == "gem-trace-9988" and e.get("event") == "third_party_api_response"]
     assert len(tp_reqs) == 1
     assert tp_reqs[0]["third_party"] == "google_gemini"
-    assert tp_reqs[0]["model"] == "gemini-2.5-flash"
+    assert tp_reqs[0]["model"] == "gemini-3.5-flash-lite"
     assert len(tp_resps) == 1
-    assert tp_resps[0]["model"] == "gemini-2.5-flash"
+    assert tp_resps[0]["model"] == "gemini-3.5-flash-lite"
     assert tp_resps[0]["prompt_tokens"] == 120
     assert tp_resps[0]["output_tokens"] == 45
     assert "dummy-key-for-mock" not in _json.dumps(logs)

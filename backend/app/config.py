@@ -17,7 +17,7 @@ class Settings(BaseSettings):
 
     voice_provider: Literal["auto", "gemini", "local_whisper"] = "auto"
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
 
     whisper_model_size: str = "base"
     whisper_compute_type: str = "int8"

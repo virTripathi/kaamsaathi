@@ -364,7 +364,7 @@
     <div>
       <h2>Engineered for Real Indian Noise, Accents &amp; Financial Trust</h2>
       <p class="lead">
-        Both cloud deployment (Render + Gemini 2.5 Flash) and local zero-key Docker startup (faster-whisper + Hinglish NLU) share the exact same confirmation state machine, SQLite ledger, and safety guardrails.
+        Both cloud deployment (Render + Gemini 3.5 Flash Lite) and local zero-key Docker startup (faster-whisper + Hinglish NLU) share the exact same confirmation state machine, SQLite ledger, and safety guardrails.
       </p>
     </div>
     <div class="grid-2">
@@ -384,7 +384,7 @@
           <li><strong>Shared Core Backend:</strong> FastAPI + SQLite (WAL mode) + parameterized actions + session-scoped dialogue state + per-IP rate limiting.</li>
           <li><strong>Environment-Switched VoiceProvider:</strong>
             <ul>
-              <li><strong>Render Cloud (.env):</strong> Gemini 2.5 Flash native audio + strict JSON schema (~90–130 MB RAM, fits 512 MB Free tier).</li>
+              <li><strong>Render Cloud (.env):</strong> Gemini 3.5 Flash Lite native audio + strict JSON schema (~90–130 MB RAM, fits 512 MB Free tier).</li>
               <li><strong>Zero-Key Docker (no .env):</strong> Lazy-loaded faster-whisper (int8 CTranslate2) + deterministic Devanagari/Hinglish NLU (&lt;5 ms).</li>
             </ul>
           </li>
@@ -392,7 +392,7 @@
       </div>
     </div>
     <div class="footer-bar">
-      <span>KaamSaathi · 24 Automated NLU &amp; Dialogue Evals Passing</span>
+      <span>KaamSaathi · 27 Automated NLU &amp; Dialogue Evals Passing</span>
       <span>Zero-Key `docker compose up` Ready</span>
     </div>
   </section>
@@ -511,7 +511,7 @@
       </thead>
       <tbody>
         <tr>
-          <td><strong>Gemini 2.5 Flash</strong><br/>(Google GenAI API)</td>
+          <td><strong>Gemini 3.5 Flash Lite</strong><br/>(Google GenAI API)</td>
           <td>Cloud native audio STT + multilingual Hinglish JSON extraction in hosted mode.</td>
           <td><strong>Cost:</strong> Scales with audio token volume (~₹0.20–₹0.45/min equivalent at scale).<br/><strong>Risk:</strong> Free-tier RPM limits, API outages, basement 4G drops.</td>
           <td>Strict 20s / 2 MB upload cap, per-IP rate limiting, and unified <span class="quote">VoiceProvider</span> interface allowing instant swap to local Whisper or Groq/Sarvam.</td>
@@ -673,8 +673,8 @@
       <div class="card" style="background:#1e293b;border-color:#334155;">
         <h3 style="color:#34d399;">Summary of Round 2 Deliverables</h3>
         <ul style="color:#e2e8f0;">
-          <li style="color:#e2e8f0;"><strong>Public GitHub Repo:</strong> Zero-key <span style="color:#93c5fd;">docker compose up</span> startup + 24 automated NLU/dialogue/guardrail evals passing.</li>
-          <li style="color:#e2e8f0;"><strong>Unified Codebase:</strong> .env-switched Gemini 2.5 Flash (Render Free) and faster-whisper + local Hinglish NLU (offline Docker).</li>
+          <li style="color:#e2e8f0;"><strong>Public GitHub Repo:</strong> Zero-key <span style="color:#93c5fd;">docker compose up</span> startup + 27 automated NLU/dialogue/guardrail evals passing.</li>
+          <li style="color:#e2e8f0;"><strong>Unified Codebase:</strong> .env-switched Gemini 3.5 Flash Lite (Render Free) and faster-whisper + local Hinglish NLU (offline Docker).</li>
           <li style="color:#e2e8f0;"><strong>Live HTTPS Prototype &amp; Demo:</strong> Real microphone voice-to-voice interaction with spoken confirmation, ledger updates, and error recovery.</li>
         </ul>
       </div>

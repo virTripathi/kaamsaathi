@@ -36,8 +36,8 @@ Both local Docker and cloud hosting (Render Free) run the **exact same FastAPI b
 | Variable | Default | Description |
 | :--- | :--- | :--- |
 | `VOICE_PROVIDER` | `auto` | `auto` (uses Gemini if `GEMINI_API_KEY` is set, else `local_whisper`), or force `gemini` / `local_whisper` |
-| `GEMINI_API_KEY` | *(empty)* | Optional Google Gemini API key for cloud multimodal audio (`gemini-2.5-flash`) |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model ID when using `gemini` mode |
+| `GEMINI_API_KEY` | *(empty)* | Optional Google Gemini API key for cloud multimodal audio (`gemini-3.5-flash-lite`) |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model ID when using `gemini` mode |
 | `WHISPER_MODEL_SIZE` | `base` | Local `faster-whisper` model (`tiny`, `base`, `small`) when running zero-key |
 | `WHISPER_COMPUTE_TYPE` | `int8` | CTranslate2 CPU quantization (`int8`) |
 | `DATABASE_PATH` | `./data/kaamsaathi.db` | SQLite WAL file path (auto-seeded on startup) |
