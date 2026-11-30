@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>KaamSaathi — Build for Bharat Round 2 Pitch Deck</title>
+  <style>
+    @page {
+      size: 13.333in 7.5in;
+      margin: 0;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: #0f172a;
+      background: #f8fafc;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .slide {
+      width: 13.333in;
+      height: 7.5in;
+      padding: 0.55in 0.7in;
+      background: #ffffff;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden;
+    }
+    .slide:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    .slide-dark {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 0.14in;
+      margin-bottom: 0.25in;
+    }
+    .slide-dark .header-bar {
+      border-bottom-color: #334155;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #4f46e5;
+      background: #eef2ff;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .slide-dark .tag {
+      color: #0f172a;
+      background: #fbbf24;
+    }
+    .slide-num {
+      font-size: 13px;
+      font-weight: 600;
+      color: #64748b;
+    }
+    .slide-dark .slide-num {
+      color: #94a3b8;
+    }
+    h1 {
+      font-size: 46px;
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      font-size: 30px;
+      line-height: 1.2;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 0.12in;
+    }
+    .slide-dark h2 {
+      color: #ffffff;
+    }
+    .lead {
+      font-size: 17px;
+      line-height: 1.48;
+      color: #475569;
+      margin-bottom: 0.2in;
+    }
+    .slide-dark .lead {
+      color: #cbd5e1;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.28in;
+      flex: 1;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.22in;
+      flex: 1;
+    }
+    .card {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 0.22in;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-accent {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+    }
+    .card-amber {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+    .card-emerald {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+    .card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .card p, .card li {
+      font-size: 14px;
+      line-height: 1.46;
+      color: #334155;
+    }
+    ul {
+      padding-left: 18px;
+    }
+    li + li {
+      margin-top: 6px;
+    }
+    .kpi-val {
+      font-size: 32px;
+      font-weight: 800;
+      color: #4f46e5;
+      line-height: 1.1;
+    }
+    .card-amber .kpi-val { color: #b45309; }
+    .card-emerald .kpi-val { color: #047857; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      line-height: 1.38;
+    }
+    th {
+      background: #0f172a;
+      color: #ffffff;
+      text-align: left;
+      padding: 9px 11px;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+    td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px 11px;
+      vertical-align: top;
+      color: #1e293b;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    .footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #64748b;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 0.1in;
+      margin-top: 0.18in;
+    }
+    .slide-dark .footer-bar {
+      border-top-color: #334155;
+      color: #94a3b8;
+    }
+    .pill-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .pill {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .quote {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SLIDE 1: TITLE -->
+  <section class="slide slide-dark">
+    <div class="header-bar">
+      <span class="tag">Build for Bharat · Round 2</span>
+      <span class="slide-num">Slide 1 / 10</span>
+    </div>
+    <div style="margin: auto 0;">
+      <p style="font-size:15px;font-weight:700;color:#fbbf24;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:10px;">
+        Theme: Livelihoods &amp; Small Business
+      </p>
+      <h1>KaamSaathi</h1>
+      <p style="font-size:26px;font-weight:600;color:#e2e8f0;margin-top:10px;">
+        A Voice-First Business Assistant for India's Informal Workforce
+      </p>
+      <p class="lead" style="margin-top:18px;max-width:9.5in;">
+        Electricians, plumbers, carpenters, mechanics, and local service professionals run their livelihoods on memory, phone calls, and scattered WhatsApp threads. KaamSaathi turns a 4-second spoken sentence in Hindi, Hinglish, or Indian English into structured appointments, pending payment tracking (udhaar), and instant spoken earnings insights.
+      </p>
+      <div class="pill-row">
+        <span class="pill">Hands-Free Voice-to-Voice</span>
+        <span class="pill">Hindi · Hinglish · Indian English</span>
+        <span class="pill">Confirmation-Before-Save Trust Model</span>
+        <span class="pill">Zero-Key Local Docker + Cloud Gemini</span>
+      </div>
+    </div>
+    <div class="footer-bar">
+      <span>Submitted by: Virat Tripathi (Solo Entry)</span>
+      <span>Your Business, Just a Conversation Away</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: THE PROBLEM -->
+  <section class="slide">
+    <div class="header-bar">
+      <span class="tag">01 · Problem &amp; Friction</span>
+      <span class="slide-num">Slide 2 / 10</span>
+    </div>
+    <div>
+      <h2>Why Traditional Business Apps Fail Independent Workers</h2>
+      <p class="lead">
+        Skilled independent workers in India lose ₹2,000–₹5,000 every month to forgotten dues and missed callbacks—not because they lack demand, but because existing tools require typing and English form-filling while they work with their hands.
+      </p>
+    </div>
+    <div class="grid-3">
+      <div class="card card-amber">
+        <h3>1. Dirty Hands &amp; Field Conditions</h3>
+        <p>
+          A plumber under a sink or an electrician on a ladder cannot stop to unlock a phone, open an app, tap 6 screens, and type customer names, dates, and rupee amounts.
+        </p>
+        <p><strong>Impact:</strong> Jobs are kept in short-term memory and forgotten between sites.</p>
+      </div>
+      <div class="card card-amber">
+        <h3>2. Language &amp; UI Literacy Barrier</h3>
+        <p>
+          Accounting and CRM software assumes fluent English, multi-step menus, and spreadsheet concepts (invoices, ledgers, categories) that mismatch how workers naturally speak.
+        </p>
+        <p><strong>Impact:</strong> Workers revert to unsearchable paper diaries or scattered WhatsApp voice notes.</p>
+      </div>
+      <div class="card card-amber">
+        <h3>3. Uncollected Udhaar &amp; Zero Visibility</h3>
+        <p>
+          Pending dues (baaki) mix mentally with cash received (kamai). Without quick retrieval, technicians forget who owes ₹800 and cannot answer how much they actually earned this month.
+        </p>
+        <p><strong>Impact:</strong> Cash-flow leakage and strained customer follow-ups.</p>
+      </div>
+    </div>
+    <div class="footer-bar">
+      <span>KaamSaathi · Problem Analysis</span>
+      <span>Build for Bharat · Livelihoods &amp; Small Business</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: THE SOLUTION -->
+  <section class="slide">
+    <div class="header-bar">
+      <span class="tag">02 · Solution &amp; Voice-First Edge</span>
+      <span class="slide-num">Slide 3 / 10</span>
+    </div>
+    <div>
+      <h2>Speak Once in 4 Seconds. KaamSaathi Handles the Rest.</h2>
+      <p class="lead">
+        Instead of replacing a paper diary with complex menus, KaamSaathi acts like a trusted business partner you talk to after finishing a job or while riding to the next customer.
+      </p>
+    </div>
+    <div class="grid-2">
+      <div class="card card-accent">
+        <h3>Core End-to-End Voice Flows Built</h3>
+        <ul>
+          <li><strong>Book Appointment:</strong> Say <span class="quote">"Ramesh se kal subah 10 baje milna hai."</span> -> Confirms first -> Saves customer, date, and 24h time.</li>
+          <li><strong>Track Pending Dues (Baaki):</strong> Say <span class="quote">"Ramesh se 800 rupaye lene baaki hain."</span> -> Confirms -> Updates Pending ledger without inflating Earnings.</li>
+          <li><strong>Settle Received Payments:</strong> Say <span class="quote">"Ramesh ne 800 rupaye de diye."</span> -> Automatically reconciles pending dues into Monthly Earnings (Kamai).</li>
+          <li><strong>Spoken Business Analytics:</strong> Ask <span class="quote">"Is mahine kitni kamai hui?"</span> or <span class="quote">"Kal mujhe kya kya kaam karna hai?"</span> -> Reads exact SQLite totals and chronological schedule aloud.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Why Voice Is Fundamentally Superior Here</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Traditional App</th>
+              <th>KaamSaathi Voice</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Log ₹800 due</td>
+              <td>6 taps + 3 form fields (~28s)</td>
+              <td>1 spoken sentence (~4s)</td>
+            </tr>
+            <tr>
+              <td>Check tomorrow schedule</td>
+              <td>Open calendar + scroll</td>
+              <td>Hands-free spoken readout</td>
+            </tr>
+            <tr>
+              <td>Language input</td>
+              <td>English UI typing</td>
+              <td>Hindi, Hinglish, Devanagari, Indian English</td>
+            </tr>
+            <tr>
+              <td>Trust &amp; safety</td>
+              <td>Silent accidental edits</td>
+              <td>Spoken confirmation + 1-tap undo/edit</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="footer-bar">
+      <span>KaamSaathi · Voice-First Solution</span>
+      <span>Full Voice-to-Voice Loop</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: PROTOTYPE GUARDRAILS & RELIABILITY -->
+  <section class="slide">
+    <div class="header-bar">
+      <span class="tag">03 · Prototype Architecture &amp; Guardrails</span>
+      <span class="slide-num">Slide 4 / 10</span>
+    </div>
+    <div>
+      <h2>Engineered for Real Indian Noise, Accents &amp; Financial Trust</h2>
+      <p class="lead">
+        Both cloud deployment (Render + Gemini 2.5 Flash) and local zero-key Docker startup (faster-whisper + Hinglish NLU) share the exact same confirmation state machine, SQLite ledger, and safety guardrails.
+      </p>
+    </div>
+    <div class="grid-2">
+      <div class="card card-emerald">
+        <h3>Runtime Trust &amp; Safety Guardrails</h3>
+        <ul>
+          <li><strong>Confirmation Gate:</strong> No appointment or rupee transaction writes to SQLite until confirmed via voice (<span class="quote">"Haan, kar do"</span>) or 1-tap Confirm card.</li>
+          <li><strong>Never Guess Silently:</strong> Missing slots (e.g., <span class="quote">"Suresh se paise lene hain"</span>) pause cleanly to ask <span class="quote">"Kitne rupaye?"</span> across turns.</li>
+          <li><strong>Workshop Noise Filtering:</strong> Client Web Audio RMS silence/duration rejection + Whisper VAD &amp; hallucination stripping reject traffic/static instead of creating garbage rows.</li>
+          <li><strong>Duplicate Conflict Warning:</strong> Detects identical appointments (within 30 mins) or repeated payments (within 10 mins) before saving.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Unified Dual-Mode Voice Architecture</h3>
+        <ul>
+          <li><strong>Shared Frontend:</strong> Mobile-first React + Tailwind UI, MediaRecorder audio capture, live RMS pulsing mic ring, browser speechSynthesis (hi-IN / en-IN) + fallback /api/tts, and keyboard/tap fallback.</li>
+          <li><strong>Shared Core Backend:</strong> FastAPI + SQLite (WAL mode) + parameterized actions + session-scoped dialogue state + per-IP rate limiting.</li>
+          <li><strong>Environment-Switched VoiceProvider:</strong>
+            <ul>
+              <li><strong>Render Cloud (.env):</strong> Gemini 2.5 Flash native audio + strict JSON schema (~90–130 MB RAM, fits 512 MB Free tier).</li>
+              <li><strong>Zero-Key Docker (no .env):</strong> Lazy-loaded faster-whisper (int8 CTranslate2) + deterministic Devanagari/Hinglish NLU (&lt;5 ms).</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bar">
+      <span>KaamSaathi · 24 Automated NLU &amp; Dialogue Evals Passing</span>
+      <span>Zero-Key `docker compose up` Ready</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: ADDRESSABLE MARKET -->
+  <section class="slide">
+    <div class="header-bar">
+      <span class="tag">04 · Addressable Market (India)</span>
+      <span class="slide-num">Slide 5 / 10</span>
+    </div>
+    <div>
+      <h2>Market Sizing: Bottom-Up &amp; Top-Down Opportunity</h2>
+      <p class="lead">
+        India's skilled gig and local trade economy represents one of the largest digitally underserved B2B/prosumer segments globally, already comfortable with UPI and voice notes.
+      </p>
+    </div>
+    <div class="grid-3">
+      <div class="card card-accent">
+        <div class="kpi-val">35M – 40M</div>
+        <h3>TAM · Independent Skilled Workers</h3>
+        <p>
+          Out of India's ~450M+ informal workforce, roughly 35M–40M urban and semi-urban professionals operate solo or micro-team service businesses (electricians, plumbers, carpenters, AC/appliance techs, mechanics, painters, freelance drivers).
+        </p>
+        <p><strong>Annual Gross Value:</strong> At ₹2.5L–₹4L average annual earnings, represents &gt;₹9 Lakh Cr (~$110B+) in hyperlocal service commerce.</p>
+      </div>
+      <div class="card card-emerald">
+        <div class="kpi-val">18M</div>
+        <h3>SAM · Smartphone + UPI Active</h3>
+        <p>
+          ~18M tradespeople across Tier 1–3 cities already own Android smartphones, use WhatsApp voice notes, and accept UPI payments daily, yet reject text-heavy ERP/accounting tools.
+        </p>
+        <p><strong>Addressable SaaS Revenue:</strong> 18M × ₹99/mo Pro equivalent = ~₹2,138 Cr (~$255M/yr) pure software ceiling before payments/credit upsells.</p>
+      </div>
+      <div class="card card-amber">
+        <div class="kpi-val">500K Users</div>
+        <h3>SOM · 3-Year Target Footprint</h3>
+        <p>
+          Capturing ~2.8% of SAM (500,000 active monthly tradespeople) across top 25 Indian cities over 36 months.
+        </p>
+        <p><strong>Monetization Math:</strong> At a conservative 10% conversion to KaamSaathi Pro (50,000 paid users × ₹99/mo = ₹1,188/yr), Year-3 direct SaaS ARR = <strong>₹5.94 Cr (~$710K ARR)</strong>, expandable via invoice/UPI collections.</p>
+      </div>
+    </div>
+    <div class="footer-bar">
+      <span>KaamSaathi · Bottom-Up Market Sizing</span>
+      <span>Conservative 10% Paid Conversion Assumption</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: TARGET USERS & PERSONAS -->
+  <section class="slide">
+    <div class="header-bar">
+      <span class="tag">05 · Target Users &amp; Personas</span>
+      <span class="slide-num">Slide 6 / 10</span>
+    </div>
+    <div>
+      <h2>Designed Around Real Daily Routines of Indian Tradespeople</h2>
+      <p class="lead">
+        KaamSaathi targets solo and 2–5 person local service operators where the worker is simultaneously the technician, scheduler, and accounts clerk.
+      </p>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Persona 1: Ramesh (34, Electrician)</h3>
+        <ul>
+          <li><strong>Location:</strong> Lucknow / Tier-2 urban colonies</li>
+          <li><strong>Daily Load:</strong> 5–7 home visits (MCB, wiring, inverter checks)</li>
+          <li><strong>Language:</strong> Hindi &amp; Hinglish (<span class="quote">"subah 10 baje"</span>)</li>
+          <li><strong>Pain Point:</strong> Forgets small ₹500–₹800 pending balances when customers say "kal bhej dunga".</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Persona 2: Vikram (41, Motor &amp; Pump Tech)</h3>
+        <ul>
+          <li><strong>Location:</strong> Transport Nagar workshop</li>
+          <li><strong>Environment:</strong> Heavy traffic, grinder/compressor noise</li>
+          <li><strong>Language:</strong> Hindi + technical English terms ("3-phase starter", "motor")</li>
+          <li><strong>Pain Point:</strong> Needs noise rejection and spoken confirmation so ₹2,500 doesn't get mislogged as ₹250.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Persona 3: Anita / Service Teams</h3>
+        <ul>
+          <li><strong>Location:</strong> Pune / Bengaluru suburbs</li>
+          <li><strong>Daily Load:</strong> Mix of repeat residential clients and small shop AMCs</li>
+          <li><strong>Language:</strong> Code-switched Indian English &amp; Hindi</li>
+          <li><strong>Pain Point:</strong> Wants instant monthly earnings answers without spreadsheet bookkeeping every Sunday.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bar">
+      <span>KaamSaathi · User Research &amp; Persona Alignment</span>
+      <span>Built for Low-Friction Hands-Free Habits</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: THIRD-PARTY DEPENDENCIES & RISKS -->
+  <section class="slide">
+    <div class="header-bar">
+      <span class="tag">06 · Third-Party Dependencies, Costs &amp; Risks</span>
+      <span class="slide-num">Slide 7 / 10</span>
+    </div>
+    <div>
+      <h2>Vendor Dependencies, Cost Exposure &amp; Concrete Mitigations</h2>
+      <p class="lead">
+        Voice AI products live or die on latency, unit cost per minute, and regional accent resilience. KaamSaathi decouples core business logic from any single model vendor.
+      </p>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:19%;">Dependency</th>
+          <th style="width:24%;">Role in KaamSaathi</th>
+          <th style="width:28%;">Cost &amp; Availability Risks</th>
+          <th style="width:29%;">Built-In Mitigation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Gemini 2.5 Flash</strong><br/>(Google GenAI API)</td>
+          <td>Cloud native audio STT + multilingual Hinglish JSON extraction in hosted mode.</td>
+          <td><strong>Cost:</strong> Scales with audio token volume (~₹0.20–₹0.45/min equivalent at scale).<br/><strong>Risk:</strong> Free-tier RPM limits, API outages, basement 4G drops.</td>
+          <td>Strict 20s / 2 MB upload cap, per-IP rate limiting, and unified <span class="quote">VoiceProvider</span> interface allowing instant swap to local Whisper or Groq/Sarvam.</td>
+        </tr>
+        <tr>
+          <td><strong>faster-whisper</strong><br/>(CTranslate2 int8)</td>
+          <td>Zero-key local STT fallback for offline/Docker environments.</td>
+          <td><strong>Memory/CPU:</strong> Base uses ~500–800 MB RAM; Small uses ~1.2–1.5 GB RAM.<br/><strong>Risk:</strong> OOM on tiny 512 MB cloud tiers; Hinglish name typos.</td>
+          <td>Lazy-loaded only when cloud key is absent; VAD + Hinglish initial prompt + fuzzy DB name matching + local &lt;5 ms NLU parser (no heavy Ollama LLM).</td>
+        </tr>
+        <tr>
+          <td><strong>Browser speechSynthesis &amp; gTTS/espeak-ng</strong></td>
+          <td>Spoken Hindi/Indian-English replies (full voice-to-voice).</td>
+          <td><strong>Cost:</strong> Commercial TTS (ElevenLabs/Azure) costs ₹1.2–₹8 per 1K chars—unsustainable for free tier.<br/><strong>Risk:</strong> Missing OS voice packs on bare Linux.</td>
+          <td>Primary TTS uses free native browser <span class="quote">hi-IN / en-IN</span> voices; server <span class="quote">/api/tts</span> falls back to lightweight gTTS / espeak-ng, plus readable chat transcript.</td>
+        </tr>
+        <tr>
+          <td><strong>Future APIs: WhatsApp Business &amp; UPI</strong></td>
+          <td>Post-MVP payment reminders &amp; automated UPI QR reconciliation.</td>
+          <td><strong>Cost:</strong> Meta utility template fees (~₹0.12–₹0.80/message).<br/><strong>Risk:</strong> Template approval delays &amp; webhook compliance.</td>
+          <td>Gated strictly inside optional ₹99/mo Pro tier so core voice ledger remains profitable at ₹0 cost on Free tier.</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="footer-bar">
+      <span>KaamSaathi · Dependency &amp; Risk Matrix</span>
+      <span>Vendor-Agnostic Provider Abstraction</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: GO-TO-MARKET PLAN -->
+  <section class="slide">
+    <div class="header-bar">
+      <span class="tag">07 · Go-To-Market (GTM) Plan</span>
+      <span class="slide-num">Slide 8 / 10</span>
+    </div>
+    <div>
+      <h2>Bottom-Up Distribution Where Tradespeople Already Gather</h2>
+      <p class="lead">
+        Paid digital ads have high CAC for blue-collar audiences. KaamSaathi launches through physical supply hubs, vocational institutes, and customer-facing WhatsApp virality.
+      </p>
+    </div>
+    <div class="grid-3">
+      <div class="card card-accent">
+        <h3>Phase 1 (Months 1–3)<br/>Wholesale Hub Pilots</h3>
+        <ul>
+          <li><strong>Channel:</strong> Partner with 25 neighborhood hardware, plumbing, and electrical wholesale counters in 2 pilot cities (e.g., Lucknow &amp; Pune).</li>
+          <li><strong>Activation:</strong> Counter QR standees + 60-second live demo when technicians buy wire/pipes in the morning.</li>
+          <li><strong>Goal:</strong> 500 weekly-active technicians; iterate on top-10 regional dialect phrases and noise thresholds.</li>
+        </ul>
+      </div>
+      <div class="card card-emerald">
+        <h3>Phase 2 (Months 4–9)<br/>Guilds &amp; Viral Loop</h3>
+        <ul>
+          <li><strong>Partnerships:</strong> Onboard graduating cohorts at ITI vocational centers and local contractor guilds.</li>
+          <li><strong>Organic K-Factor:</strong> Pro payment reminders (<span class="quote">"Ramesh Electricals ₹800 due"</span>) include a lightweight <em>"Managed via KaamSaathi"</em> footer seen by homeowners and fellow subcontractors.</li>
+          <li><strong>Goal:</strong> 25,000+ active workers across 10 cities with &lt;₹40 blended CAC.</li>
+        </ul>
+      </div>
+      <div class="card card-amber">
+        <h3>Phase 3 (Months 10–18)<br/>Freemium Scale &amp; Pro</h3>
+        <ul>
+          <li><strong>Free Forever:</strong> Unlimited voice appointments, pending ledger, and monthly earnings Q&amp;A.</li>
+          <li><strong>KaamSaathi Pro (₹99/mo):</strong> Automated WhatsApp payment reminders, UPI payment QR links, PDF bills, and regional language packs.</li>
+          <li><strong>B2B2C Channel:</strong> Co-branded bundles with paint/cable/pump brands rewarding loyal contractors.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bar">
+      <span>KaamSaathi · Low-CAC Offline + Viral GTM</span>
+      <span>Supply-Shop Anchored Distribution</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: UNIT ECONOMICS -->
+  <section class="slide">
+    <div class="header-bar">
+      <span class="tag">08 · Unit Economics &amp; Sustainability</span>
+      <span class="slide-num">Slide 9 / 10</span>
+    </div>
+    <div>
+      <h2>Sustainable Unit Economics at ₹99/Month Pro Pricing</h2>
+      <p class="lead">
+        Short 4–8 second voice commands paired with free native browser TTS keep AI serving costs low enough to offer a genuine Free Forever tier.
+      </p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Monthly AI Cost Per Active Worker</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Line Item</th>
+              <th>Assumed Usage / Month</th>
+              <th>Estimated Cost (INR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Voice input (Gemini Flash / Hybrid STT)</td>
+              <td>150 turns × 6s = 15 min audio</td>
+              <td>₹4.00 – ₹9.00</td>
+            </tr>
+            <tr>
+              <td>TTS output (Device SpeechSynthesis)</td>
+              <td>150 spoken responses</td>
+              <td>₹0.00 (on-device OS voice)</td>
+            </tr>
+            <tr>
+              <td>Hosting + SQLite/Postgres DB share</td>
+              <td>10K MAU shared cluster</td>
+              <td>₹2.50 – ₹4.00</td>
+            </tr>
+            <tr>
+              <td><strong>Total COGS per Free Active User</strong></td>
+              <td><strong>150 voice turns/month</strong></td>
+              <td><strong>~₹6.50 – ₹13.00 / mo</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card card-emerald">
+        <h3>Why This Scales Profitably</h3>
+        <ul>
+          <li><strong>Gross Margin on Pro (₹99/mo):</strong> Even including ~15 WhatsApp reminder templates (~₹3–₹6), gross margin stays <strong>~80%+ (~₹80/paid user/mo)</strong>.</li>
+          <li><strong>Free Tier Subsidization:</strong> One paid Pro user covers AI serving costs for 6–10 Free users—matching our 10% target conversion rate.</li>
+          <li><strong>Cost Compression Levers:</strong> Client RMS silence trimming cuts empty audio uploads; local device/hybrid ASR drops cloud STT costs further over time.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bar">
+      <span>KaamSaathi · Financial Viability</span>
+      <span>Built for High-Volume, Low-Ticket India SaaS</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: ROUND 3 ROADMAP & SUMMARY -->
+  <section class="slide slide-dark">
+    <div class="header-bar">
+      <span class="tag">09 · Round 3 Roadmap &amp; Close</span>
+      <span class="slide-num">Slide 10 / 10</span>
+    </div>
+    <div>
+      <h2>From Working Round 2 Core to Finale-Ready Product</h2>
+      <p class="lead">
+        Round 2 proves the end-to-end voice-first loop. Round 3 expands the exact same codebase for real field deployment across India.
+      </p>
+    </div>
+    <div class="grid-2">
+      <div class="card" style="background:#1e293b;border-color:#334155;">
+        <h3 style="color:#fbbf24;">Round 3 Priorities (Dec 2 – Dec 13)</h3>
+        <ul style="color:#e2e8f0;">
+          <li style="color:#e2e8f0;"><strong>Regional Language Packs:</strong> Marathi, Tamil, Telugu, and Bengali voice flows alongside Hindi/Hinglish.</li>
+          <li style="color:#e2e8f0;"><strong>Offline-First PWA Queue:</strong> Queue voice clips inside basement dead-zones and auto-sync when 4G returns.</li>
+          <li style="color:#e2e8f0;"><strong>1-Tap WhatsApp Udhaar Nudge:</strong> Speak <span style="color:#fbbf24;">"Ramesh ko reminder bhejo"</span> to generate polite Hindi/English payment + UPI QR messages.</li>
+          <li style="color:#e2e8f0;"><strong>Live Field Usability Pilot:</strong> Benchmark WER and confirmation latency with 10 real electricians/plumbers.</li>
+        </ul>
+      </div>
+      <div class="card" style="background:#1e293b;border-color:#334155;">
+        <h3 style="color:#34d399;">Summary of Round 2 Deliverables</h3>
+        <ul style="color:#e2e8f0;">
+          <li style="color:#e2e8f0;"><strong>Public GitHub Repo:</strong> Zero-key <span style="color:#93c5fd;">docker compose up</span> startup + 24 automated NLU/dialogue/guardrail evals passing.</li>
+          <li style="color:#e2e8f0;"><strong>Unified Codebase:</strong> .env-switched Gemini 2.5 Flash (Render Free) and faster-whisper + local Hinglish NLU (offline Docker).</li>
+          <li style="color:#e2e8f0;"><strong>Live HTTPS Prototype &amp; Demo:</strong> Real microphone voice-to-voice interaction with spoken confirmation, ledger updates, and error recovery.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bar">
+      <span>KaamSaathi · Virat Tripathi</span>
+      <span>Giving Every Skilled Worker in India a Voice-First Business Partner</span>
+    </div>
+  </section>
+
+</body>
+</html>

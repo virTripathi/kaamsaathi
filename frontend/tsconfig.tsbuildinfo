@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/types.ts","./src/components/confirmationcard.tsx","./src/components/dashboardsummary.tsx","./src/components/languageselector.tsx","./src/components/micconsole.tsx","./src/components/recordsdrawer.tsx","./src/components/transcriptfeed.tsx","./src/utils/audiocapture.ts","./src/utils/speechoutput.ts"],"version":"5.9.3"}

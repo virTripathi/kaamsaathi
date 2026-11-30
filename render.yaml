@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: kaamsaathi
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: VOICE_PROVIDER
+        value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DATABASE_PATH
+        value: /tmp/kaamsaathi.db
+      - key: FRONTEND_DIST_DIR
+        value: /app/static
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "25"

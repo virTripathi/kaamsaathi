@@ -1,0 +1,25 @@
+services:
+  kaamsaathi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PRELOAD_WHISPER: ${PRELOAD_WHISPER:-true}
+        WHISPER_MODEL_SIZE: ${WHISPER_MODEL_SIZE:-base}
+    container_name: kaamsaathi
+    ports:
+      - "3000:8000"
+    environment:
+      VOICE_PROVIDER: ${VOICE_PROVIDER:-auto}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      WHISPER_MODEL_SIZE: ${WHISPER_MODEL_SIZE:-base}
+      WHISPER_COMPUTE_TYPE: ${WHISPER_COMPUTE_TYPE:-int8}
+      DATABASE_PATH: /app/data/kaamsaathi.db
+      FRONTEND_DIST_DIR: /app/static
+    volumes:
+      - kaamsaathi_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  kaamsaathi_data:
