@@ -89,6 +89,8 @@ export function App() {
         assistantText: res.reply_text,
         languageUsed: res.language_used,
         stateLabel: res.state.replace("_", " "),
+        provider: res.provider,
+        traceId: res.trace_id,
         timestamp: timeLabel,
       },
     ]);

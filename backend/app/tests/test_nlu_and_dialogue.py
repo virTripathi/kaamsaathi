@@ -204,3 +204,129 @@ def test_health_reports_zero_key_local_whisper_by_default(client: TestClient) ->
     assert body["status"] == "ok"
     assert body["active_provider"] == "local_whisper:base"
     assert body["gemini_configured"] is False
+
+
+def test_trace_id_generation_propagation_and_gdpr_logs(client: TestClient, caplog) -> None:
+    import json as _json
+    import logging
+    from app.logging_config import JsonTraceFormatter
+
+    fmt = JsonTraceFormatter()
+
+    # 1. Auto-generated trace ID returned in header and JSON body
+    r1 = client.post(
+        "/api/voice/text",
+        json={"session_id": "gdpr-secret-session-99", "text": "Ramesh Sharma se 800 rupaye lene baaki hain"},
+    )
+    assert r1.status_code == 200
+    gen_trace = r1.headers.get("X-Trace-ID")
+    assert gen_trace and len(gen_trace) >= 8
+    assert r1.json()["trace_id"] == gen_trace
+
+    # 2. Explicit X-Trace-ID propagated end-to-end across HTTP + model logs without PII
+    caplog.clear()
+    with caplog.at_level(logging.INFO):
+        r2 = client.post(
+            "/api/voice/text",
+            headers={"X-Trace-ID": "trace-e2e-check-01"},
+            json={"session_id": "gdpr-secret-session-99", "text": "Suresh Verma se 950 rupaye lene baaki hain"},
+        )
+    assert r2.status_code == 200
+    assert r2.headers.get("X-Trace-ID") == "trace-e2e-check-01"
+    assert r2.json()["trace_id"] == "trace-e2e-check-01"
+
+    events = [_json.loads(fmt.format(rec)) for rec in caplog.records]
+    traced_events = [e for e in events if e.get("trace_id") == "trace-e2e-check-01"]
+    event_names = {e["event"] for e in traced_events}
+    assert {
+        "http_request_received",
+        "local_model_request",
+        "local_model_response",
+        "voice_turn_outcome",
+        "http_request_completed",
+    } <= event_names
+
+    # Strict GDPR check: raw speech text, customer names, amounts, and raw session_id never appear in logs
+    raw_dump = _json.dumps(traced_events)
+    for forbidden in ("Suresh", "Verma", "950", "lene baaki", "gdpr-secret-session-99", "testclient"):
+        assert forbidden not in raw_dump
+
+
+def test_gdpr_scrubber_blocks_accidental_pii() -> None:
+    from app.logging_config import sanitize_fields
+
+    scrubbed = sanitize_fields(
+        {
+            "model": "gemini-2.5-flash",
+            "transcript": "Ramesh se 800 rupaye",
+            "customer_name": "Ramesh Sharma",
+            "api_key": "AIza-secret",
+            "client_ip": "1.2.3.4",
+            "duration_ms": 120.5,
+        }
+    )
+    assert scrubbed["model"] == "gemini-2.5-flash"
+    assert scrubbed["duration_ms"] == 120.5
+    assert scrubbed["transcript"] == "[REDACTED_GDPR]"
+    assert scrubbed["customer_name"] == "[REDACTED_GDPR]"
+    assert scrubbed["api_key"] == "[REDACTED_GDPR]"
+    assert scrubbed["client_ip"] == "[REDACTED_GDPR]"
+
+
+def test_gemini_third_party_call_logs_model_and_trace_id(tmp_path: Path, monkeypatch, caplog) -> None:
+    import json as _json
+    import logging
+    from types import SimpleNamespace
+    from app.logging_config import JsonTraceFormatter
+    from app.services.voice_engine import GeminiVoiceProvider
+
+    fmt = JsonTraceFormatter()
+    db_file = tmp_path / "gemini_trace.db"
+    settings = Settings(
+        voice_provider="gemini",
+        gemini_api_key="dummy-key-for-mock",
+        gemini_model="gemini-2.5-flash",
+        database_path=str(db_file),
+        frontend_dist_dir=str(tmp_path / "missing_dist"),
+    )
+    init_db(str(db_file))
+
+    class _FakeModels:
+        def generate_content(self, **_kwargs):
+            return SimpleNamespace(
+                text='{"transcript":"Ramesh se kal subah 10 baje milna hai","intent":"CREATE_APPOINTMENT","slots":{"customer_name":"Ramesh Sharma","date_iso":"2026-12-01","time_24h":"10:00"},"language_used":"hinglish","confidence":0.94}',
+                usage_metadata=SimpleNamespace(prompt_token_count=120, candidates_token_count=45),
+            )
+
+    monkeypatch.setattr(
+        GeminiVoiceProvider,
+        "_get_client",
+        lambda self: SimpleNamespace(models=_FakeModels()),
+    )
+
+    app = create_app(settings)
+    with TestClient(app) as tc:
+        caplog.clear()
+        with caplog.at_level(logging.INFO):
+            res = tc.post(
+                "/api/voice/turn",
+                headers={"X-Trace-ID": "gem-trace-9988"},
+                data={"session_id": "s-gem", "language": "auto"},
+                files={"audio": ("clip.webm", b"fake-audio-bytes", "audio/webm")},
+            )
+        assert res.status_code == 200
+        assert res.json()["provider"] == "gemini:gemini-2.5-flash"
+        assert res.json()["trace_id"] == "gem-trace-9988"
+
+    logs = [_json.loads(fmt.format(rec)) for rec in caplog.records]
+    tp_reqs = [e for e in logs if e.get("trace_id") == "gem-trace-9988" and e.get("event") == "third_party_api_request"]
+    tp_resps = [e for e in logs if e.get("trace_id") == "gem-trace-9988" and e.get("event") == "third_party_api_response"]
+    assert len(tp_reqs) == 1
+    assert tp_reqs[0]["third_party"] == "google_gemini"
+    assert tp_reqs[0]["model"] == "gemini-2.5-flash"
+    assert len(tp_resps) == 1
+    assert tp_resps[0]["model"] == "gemini-2.5-flash"
+    assert tp_resps[0]["prompt_tokens"] == 120
+    assert tp_resps[0]["output_tokens"] == 45
+    assert "dummy-key-for-mock" not in _json.dumps(logs)
+    assert "Ramesh" not in _json.dumps(logs)

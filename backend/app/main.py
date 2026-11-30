@@ -2,10 +2,13 @@
 
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
+import logging
 from pathlib import Path
+import re
 from threading import Lock
 import time
 from typing import Optional
+import uuid
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -14,6 +17,15 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import Settings, get_settings
 from app.db import init_db, seed_demo_data
+from app.logging_config import (
+    configure_logging,
+    get_logger,
+    get_trace_id,
+    log_event,
+    pseudonymize,
+    reset_trace_id,
+    set_trace_id,
+)
 from app.models import (
     AppointmentPatchRequest,
     ConfirmTurnRequest,
@@ -52,14 +64,28 @@ class SlidingWindowLimiter:
             return True
 
 
+_VALID_TRACE_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
+logger = get_logger(__name__)
+
+
 def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
     """Create configured FastAPI app (supports injecting test settings cleanly)."""
+    configure_logging()
     settings = custom_settings or get_settings()
     limiter = SlidingWindowLimiter(max_requests=settings.rate_limit_per_minute, window_seconds=60)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         init_db(settings.database_path)
+        provider = get_voice_provider(settings)
+        log_event(
+            logger,
+            logging.INFO,
+            "app_startup",
+            active_provider=provider.name,
+            gemini_configured=settings.has_gemini_key,
+            whisper_model_size=settings.whisper_model_size,
+        )
         yield
 
     app = FastAPI(
@@ -69,20 +95,91 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
         lifespan=lifespan,
     )
 
+    @app.middleware("http")
+    async def trace_logging_middleware(request: Request, call_next):
+        incoming_id = request.headers.get("X-Trace-ID", "").strip()
+        trace_id = incoming_id if _VALID_TRACE_RE.match(incoming_id) else uuid.uuid4().hex
+        token = set_trace_id(trace_id)
+        t0 = time.perf_counter()
+        client_ip = request.client.host if request.client else ""
+        client_ip_hash = pseudonymize(client_ip, prefix="ip_")
+
+        log_event(
+            logger,
+            logging.INFO,
+            "http_request_received",
+            method=request.method,
+            path=request.url.path,
+            client_ip_hash=client_ip_hash,
+        )
+        try:
+            response = await call_next(request)
+        except Exception as exc:
+            log_event(
+                logger,
+                logging.ERROR,
+                "http_request_failed",
+                method=request.method,
+                path=request.url.path,
+                client_ip_hash=client_ip_hash,
+                error_type=type(exc).__name__,
+                duration_ms=round((time.perf_counter() - t0) * 1000, 1),
+            )
+            reset_trace_id(token)
+            raise
+
+        response.headers["X-Trace-ID"] = trace_id
+        log_event(
+            logger,
+            logging.INFO,
+            "http_request_completed",
+            method=request.method,
+            path=request.url.path,
+            status_code=response.status_code,
+            client_ip_hash=client_ip_hash,
+            duration_ms=round((time.perf_counter() - t0) * 1000, 1),
+        )
+        reset_trace_id(token)
+        return response
+
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],
         allow_methods=["*"],
         allow_headers=["*"],
+        expose_headers=["X-Trace-ID"],
     )
 
     def _enforce_rate_limit(request: Request) -> None:
         client_ip = request.client.host if request.client else "unknown"
         if not limiter.allow(client_ip):
+            log_event(
+                logger,
+                logging.WARNING,
+                "rate_limit_exceeded",
+                path=request.url.path,
+                client_ip_hash=pseudonymize(client_ip, prefix="ip_"),
+            )
             raise HTTPException(
                 status_code=429,
                 detail="Bahut tez requests aa rahi hain. Kripya kuch second ruk kar try karein.",
             )
+
+    def _finalize_voice_response(res: VoiceTurnResponse, session_id: str) -> VoiceTurnResponse:
+        res.trace_id = get_trace_id()
+        log_event(
+            logger,
+            logging.INFO,
+            "voice_turn_outcome",
+            session_hash=pseudonymize(session_id, prefix="sess_"),
+            provider=res.provider,
+            intent=res.intent,
+            state=res.state,
+            language_used=res.language_used,
+            confidence=res.confidence,
+            is_duplicate=bool(res.pending_action and res.pending_action.is_duplicate),
+        )
+        return res
 
     @app.get("/api/health", response_model=HealthResponse)
     def health() -> HealthResponse:
@@ -111,6 +208,13 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
         if not audio_bytes:
             raise HTTPException(status_code=400, detail="Empty audio clip received.")
         if len(audio_bytes) > settings.max_audio_bytes:
+            log_event(
+                logger,
+                logging.WARNING,
+                "audio_rejected_too_large",
+                payload_bytes=len(audio_bytes),
+                max_audio_bytes=settings.max_audio_bytes,
+            )
             raise HTTPException(
                 status_code=413,
                 detail="Audio clip zyada lambi hai (max 2 MB / ~20 sec). Chhota sentence bolein.",
@@ -130,12 +234,20 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
                 awaiting_slot=awaiting_slot,
             )
         except Exception as exc:
+            log_event(
+                logger,
+                logging.ERROR,
+                "voice_turn_provider_error",
+                provider=provider.name,
+                error_type=type(exc).__name__,
+            )
             raise HTTPException(
                 status_code=502,
                 detail=f"Voice processing unavailable right now ({type(exc).__name__}). Please try again or use text input.",
             ) from exc
 
-        return dialogue.process_extraction(settings.database_path, session_id, extraction)
+        res = dialogue.process_extraction(settings.database_path, session_id, extraction)
+        return _finalize_voice_response(res, session_id)
 
     @app.post("/api/voice/text", response_model=VoiceTurnResponse)
     def voice_text(request: Request, body: TextTurnRequest) -> VoiceTurnResponse:
@@ -153,16 +265,25 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
                 awaiting_slot=awaiting_slot,
             )
         except Exception as exc:
+            log_event(
+                logger,
+                logging.ERROR,
+                "voice_text_provider_error",
+                provider=provider.name,
+                error_type=type(exc).__name__,
+            )
             raise HTTPException(
                 status_code=502,
                 detail=f"Text NLU failed ({type(exc).__name__}). Please try again.",
             ) from exc
 
-        return dialogue.process_extraction(settings.database_path, body.session_id, extraction)
+        res = dialogue.process_extraction(settings.database_path, body.session_id, extraction)
+        return _finalize_voice_response(res, body.session_id)
 
     @app.post("/api/voice/confirm", response_model=VoiceTurnResponse)
     def voice_confirm(body: ConfirmTurnRequest) -> VoiceTurnResponse:
-        return dialogue.handle_tap_confirm(settings.database_path, body)
+        res = dialogue.handle_tap_confirm(settings.database_path, body)
+        return _finalize_voice_response(res, body.session_id)
 
     @app.post("/api/tts")
     def tts_fallback(body: TTSRequest) -> Response:

@@ -3,14 +3,19 @@
 from abc import ABC, abstractmethod
 from datetime import timedelta
 import json
+import logging
 import os
 import tempfile
 from threading import Lock
+import time
 from typing import Optional
 from app.config import Settings
 from app.db import now_ist
+from app.logging_config import get_logger, log_event
 from app.models import LanguageHint, NLUExtraction
 from app.services import hinglish_nlu
+
+logger = get_logger(__name__)
 
 WHISPER_INITIAL_PROMPT = (
     "Ramesh Sharma se kal subah 10 baje milna hai. "
@@ -65,6 +70,7 @@ class LocalWhisperProvider(VoiceProvider):
             if self._model is not None and self._model_size_loaded == self.settings.whisper_model_size:
                 return self._model
             # Lazy import keeps Render Free (~512MB RAM) completely free of Whisper overhead.
+            t0 = time.perf_counter()
             from faster_whisper import WhisperModel
 
             self._model = WhisperModel(
@@ -73,6 +79,15 @@ class LocalWhisperProvider(VoiceProvider):
                 compute_type=self.settings.whisper_compute_type,
             )
             self._model_size_loaded = self.settings.whisper_model_size
+            log_event(
+                logger,
+                logging.INFO,
+                "local_model_loaded",
+                third_party="none_local",
+                model=self.name,
+                compute_type=self.settings.whisper_compute_type,
+                duration_ms=round((time.perf_counter() - t0) * 1000, 1),
+            )
             return self._model
 
     def extract_from_audio(
@@ -84,6 +99,19 @@ class LocalWhisperProvider(VoiceProvider):
         has_pending_confirmation: bool,
         awaiting_slot: Optional[str],
     ) -> NLUExtraction:
+        t0 = time.perf_counter()
+        log_event(
+            logger,
+            logging.INFO,
+            "local_model_request",
+            third_party="none_local",
+            model=self.name,
+            nlu_engine="hinglish_nlu",
+            operation="audio_transcribe",
+            payload_bytes=len(audio_bytes),
+            mime_type=mime_type,
+            language_hint=language_hint,
+        )
         suffix = ".webm"
         if "mp4" in mime_type or "m4a" in mime_type:
             suffix = ".m4a"
@@ -112,6 +140,18 @@ class LocalWhisperProvider(VoiceProvider):
             transcript = " ".join(seg.text.strip() for seg in segments if seg.text.strip()).strip()
 
             if not segments or not transcript:
+                log_event(
+                    logger,
+                    logging.INFO,
+                    "local_model_response",
+                    third_party="none_local",
+                    model=self.name,
+                    nlu_engine="hinglish_nlu",
+                    operation="audio_transcribe",
+                    status="empty_audio",
+                    segment_count=len(segments),
+                    duration_ms=round((time.perf_counter() - t0) * 1000, 1),
+                )
                 return NLUExtraction(
                     transcript="",
                     intent="CLARIFY",
@@ -124,6 +164,20 @@ class LocalWhisperProvider(VoiceProvider):
             avg_no_speech = sum(seg.no_speech_prob for seg in segments) / len(segments)
             avg_logprob = sum(seg.avg_logprob for seg in segments) / len(segments)
             if avg_no_speech > 0.72 or avg_logprob < -1.35:
+                log_event(
+                    logger,
+                    logging.INFO,
+                    "local_model_response",
+                    third_party="none_local",
+                    model=self.name,
+                    nlu_engine="hinglish_nlu",
+                    operation="audio_transcribe",
+                    status="low_confidence_rejected",
+                    segment_count=len(segments),
+                    avg_no_speech_prob=round(avg_no_speech, 3),
+                    avg_logprob=round(avg_logprob, 3),
+                    duration_ms=round((time.perf_counter() - t0) * 1000, 1),
+                )
                 return NLUExtraction(
                     transcript=transcript,
                     intent="CLARIFY",
@@ -141,6 +195,21 @@ class LocalWhisperProvider(VoiceProvider):
                 awaiting_slot=awaiting_slot,
             )
             ext.provider = self.name
+            log_event(
+                logger,
+                logging.INFO,
+                "local_model_response",
+                third_party="none_local",
+                model=self.name,
+                nlu_engine="hinglish_nlu",
+                operation="audio_transcribe",
+                status="ok",
+                segment_count=len(segments),
+                intent=ext.intent,
+                confidence=ext.confidence,
+                language_used=ext.language_used,
+                duration_ms=round((time.perf_counter() - t0) * 1000, 1),
+            )
             return ext
         finally:
             if tmp_path and os.path.exists(tmp_path):
@@ -154,6 +223,17 @@ class LocalWhisperProvider(VoiceProvider):
         has_pending_confirmation: bool,
         awaiting_slot: Optional[str],
     ) -> NLUExtraction:
+        t0 = time.perf_counter()
+        log_event(
+            logger,
+            logging.INFO,
+            "local_model_request",
+            third_party="none_local",
+            model="hinglish_nlu",
+            operation="text_parse",
+            char_count=len(text),
+            language_hint=language_hint,
+        )
         ext = hinglish_nlu.parse_utterance(
             raw_text=text,
             known_customers=known_customers,
@@ -162,6 +242,19 @@ class LocalWhisperProvider(VoiceProvider):
             awaiting_slot=awaiting_slot,
         )
         ext.provider = self.name
+        log_event(
+            logger,
+            logging.INFO,
+            "local_model_response",
+            third_party="none_local",
+            model="hinglish_nlu",
+            operation="text_parse",
+            status="ok",
+            intent=ext.intent,
+            confidence=ext.confidence,
+            language_used=ext.language_used,
+            duration_ms=round((time.perf_counter() - t0) * 1000, 1),
+        )
         return ext
 
 
@@ -251,6 +344,15 @@ class GeminiVoiceProvider(VoiceProvider):
         awaiting_slot: Optional[str],
     ) -> NLUExtraction:
         if not self.settings.has_gemini_key:
+            log_event(
+                logger,
+                logging.WARNING,
+                "third_party_api_skipped",
+                third_party="google_gemini",
+                model=self.settings.gemini_model,
+                operation="audio_nlu",
+                reason="missing_api_key",
+            )
             return NLUExtraction(
                 transcript="",
                 intent="CLARIFY",
@@ -275,18 +377,63 @@ class GeminiVoiceProvider(VoiceProvider):
             has_pending_confirmation=has_pending_confirmation,
             awaiting_slot=awaiting_slot,
         )
-        response = client.models.generate_content(
+        t0 = time.perf_counter()
+        log_event(
+            logger,
+            logging.INFO,
+            "third_party_api_request",
+            third_party="google_gemini",
             model=self.settings.gemini_model,
-            contents=[
-                types.Part.from_bytes(data=audio_bytes, mime_type=clean_mime),
-                prompt,
-            ],
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                temperature=0.1,
-            ),
+            provider=self.name,
+            operation="audio_nlu",
+            payload_bytes=len(audio_bytes),
+            mime_type=clean_mime,
+            language_hint=language_hint,
         )
-        return self._parse_gemini_json(response.text or "{}")
+        try:
+            response = client.models.generate_content(
+                model=self.settings.gemini_model,
+                contents=[
+                    types.Part.from_bytes(data=audio_bytes, mime_type=clean_mime),
+                    prompt,
+                ],
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    temperature=0.1,
+                ),
+            )
+            ext = self._parse_gemini_json(response.text or "{}")
+            usage = getattr(response, "usage_metadata", None)
+            log_event(
+                logger,
+                logging.INFO,
+                "third_party_api_response",
+                third_party="google_gemini",
+                model=self.settings.gemini_model,
+                provider=self.name,
+                operation="audio_nlu",
+                status="ok",
+                duration_ms=round((time.perf_counter() - t0) * 1000, 1),
+                intent=ext.intent,
+                confidence=ext.confidence,
+                language_used=ext.language_used,
+                prompt_tokens=getattr(usage, "prompt_token_count", None),
+                output_tokens=getattr(usage, "candidates_token_count", None),
+            )
+            return ext
+        except Exception as exc:
+            log_event(
+                logger,
+                logging.ERROR,
+                "third_party_api_error",
+                third_party="google_gemini",
+                model=self.settings.gemini_model,
+                provider=self.name,
+                operation="audio_nlu",
+                error_type=type(exc).__name__,
+                duration_ms=round((time.perf_counter() - t0) * 1000, 1),
+            )
+            raise
 
     def extract_from_text(
         self,
@@ -297,6 +444,15 @@ class GeminiVoiceProvider(VoiceProvider):
         awaiting_slot: Optional[str],
     ) -> NLUExtraction:
         if not self.settings.has_gemini_key:
+            log_event(
+                logger,
+                logging.WARNING,
+                "third_party_api_skipped",
+                third_party="google_gemini",
+                model=self.settings.gemini_model,
+                operation="text_nlu",
+                reason="missing_api_key",
+            )
             return NLUExtraction(
                 transcript=text,
                 intent="CLARIFY",
@@ -306,8 +462,6 @@ class GeminiVoiceProvider(VoiceProvider):
                 provider=self.name,
             )
 
-        from google.genai import types
-
         client = self._get_client()
         prompt = self._build_prompt(
             known_customers=known_customers,
@@ -316,18 +470,63 @@ class GeminiVoiceProvider(VoiceProvider):
             awaiting_slot=awaiting_slot,
             user_text=text,
         )
-        response = client.models.generate_content(
+        t0 = time.perf_counter()
+        log_event(
+            logger,
+            logging.INFO,
+            "third_party_api_request",
+            third_party="google_gemini",
             model=self.settings.gemini_model,
-            contents=[prompt],
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                temperature=0.1,
-            ),
+            provider=self.name,
+            operation="text_nlu",
+            char_count=len(text),
+            language_hint=language_hint,
         )
-        ext = self._parse_gemini_json(response.text or "{}")
-        if not ext.transcript:
-            ext.transcript = text
-        return ext
+        try:
+            from google.genai import types
+
+            response = client.models.generate_content(
+                model=self.settings.gemini_model,
+                contents=[prompt],
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    temperature=0.1,
+                ),
+            )
+            ext = self._parse_gemini_json(response.text or "{}")
+            if not ext.transcript:
+                ext.transcript = text
+            usage = getattr(response, "usage_metadata", None)
+            log_event(
+                logger,
+                logging.INFO,
+                "third_party_api_response",
+                third_party="google_gemini",
+                model=self.settings.gemini_model,
+                provider=self.name,
+                operation="text_nlu",
+                status="ok",
+                duration_ms=round((time.perf_counter() - t0) * 1000, 1),
+                intent=ext.intent,
+                confidence=ext.confidence,
+                language_used=ext.language_used,
+                prompt_tokens=getattr(usage, "prompt_token_count", None),
+                output_tokens=getattr(usage, "candidates_token_count", None),
+            )
+            return ext
+        except Exception as exc:
+            log_event(
+                logger,
+                logging.ERROR,
+                "third_party_api_error",
+                third_party="google_gemini",
+                model=self.settings.gemini_model,
+                provider=self.name,
+                operation="text_nlu",
+                error_type=type(exc).__name__,
+                duration_ms=round((time.perf_counter() - t0) * 1000, 1),
+            )
+            raise
 
 
 def get_voice_provider(settings: Settings) -> VoiceProvider:

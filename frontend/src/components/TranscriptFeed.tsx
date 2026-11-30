@@ -52,6 +52,14 @@ export function TranscriptFeed({ turns, onReplay }: Props) {
                 </button>
               </div>
               <p className="leading-relaxed">{turn.assistantText}</p>
+              {(turn.provider || turn.traceId) && (
+                <div className="mt-1.5 pt-1 border-t border-slate-100 flex items-center justify-between gap-2 text-[10px] font-mono text-slate-400">
+                  <span>{turn.provider || ""}</span>
+                  {turn.traceId && (
+                    <span title={`Trace ID: ${turn.traceId}`}>trace:{turn.traceId.slice(0, 8)}</span>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>

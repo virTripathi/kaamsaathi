@@ -70,6 +70,7 @@ export interface PendingActionCard {
 }
 
 export interface VoiceTurnResponse {
+  trace_id?: string;
   session_id: string;
   transcript: string;
   reply_text: string;
@@ -96,5 +97,7 @@ export interface ChatTurn {
   assistantText: string;
   languageUsed: LanguageUsed;
   stateLabel: string;
+  provider?: string;
+  traceId?: string;
   timestamp: string;
 }

@@ -103,6 +103,7 @@ class PendingActionCard(BaseModel):
 
 
 class VoiceTurnResponse(BaseModel):
+    trace_id: str = ""
     session_id: str
     transcript: str
     reply_text: str
