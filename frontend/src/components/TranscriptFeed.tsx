@@ -14,7 +14,7 @@ export function TranscriptFeed({ turns, onReplay }: Props) {
           Namaste! Mic dabayein aur apna kaam bolein.
         </p>
         <p className="text-xs text-slate-500 mt-1">
-          Try: &ldquo;Ramesh se kal subah 10 baje milna hai&rdquo; ya &ldquo;Is mahine kitni kamai hui?&rdquo;
+          Try: &ldquo;Kal subah 10 baje [naam] se milna hai&rdquo; ya &ldquo;Is mahine kitni kamai hui?&rdquo;
         </p>
       </div>
     );

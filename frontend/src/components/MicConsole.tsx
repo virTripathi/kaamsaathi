@@ -11,11 +11,11 @@ interface Props {
 }
 
 const SAMPLE_COMMANDS = [
-  "Ramesh se kal subah 10 baje milna hai",
-  "Haan, kar do",
-  "Ramesh se 800 rupaye lene baaki hain",
   "Is mahine kitni kamai hui?",
+  "Kin customers se paise lene baaki hain?",
   "Kal mujhe kya kya kaam karna hai?",
+  "Aaj mujhe kya kaam karna hai?",
+  "Haan, kar do",
 ];
 
 export function MicConsole({
@@ -90,9 +90,8 @@ export function MicConsole({
         <button
           type="button"
           onClick={() => setShowTextBar((prev) => !prev)}
-          className={`flex flex-col items-center justify-center rounded-xl px-2.5 py-2 text-[11px] font-medium transition ${
-            showTextBar ? "bg-indigo-100 text-indigo-800" : "text-slate-600 hover:bg-slate-100"
-          }`}
+          className={`flex flex-col items-center justify-center rounded-xl px-2.5 py-2 text-[11px] font-medium transition ${showTextBar ? "bg-indigo-100 text-indigo-800" : "text-slate-600 hover:bg-slate-100"
+            }`}
         >
           <Keyboard className="w-4 h-4 mb-0.5" />
           Type
@@ -111,13 +110,12 @@ export function MicConsole({
               disabled={isProcessing}
               onClick={onMicToggle}
               aria-label={isListening ? "Stop recording" : "Start speaking"}
-              className={`relative z-10 flex h-16 w-16 items-center justify-center rounded-full shadow-lg transition active:scale-95 disabled:opacity-60 ${
-                isListening
+              className={`relative z-10 flex h-16 w-16 items-center justify-center rounded-full shadow-lg transition active:scale-95 disabled:opacity-60 ${isListening
                   ? "bg-rose-600 text-white hover:bg-rose-700"
                   : isProcessing
                     ? "bg-indigo-500 text-white"
                     : "bg-indigo-600 text-white hover:bg-indigo-700"
-              }`}
+                }`}
             >
               {isProcessing ? (
                 <Loader2 className="w-7 h-7 animate-spin" />
@@ -135,11 +133,10 @@ export function MicConsole({
           type="button"
           onClick={onStopSpeaking}
           disabled={!isSpeaking}
-          className={`flex flex-col items-center justify-center rounded-xl px-2.5 py-2 text-[11px] font-medium transition ${
-            isSpeaking
+          className={`flex flex-col items-center justify-center rounded-xl px-2.5 py-2 text-[11px] font-medium transition ${isSpeaking
               ? "bg-amber-100 text-amber-900 hover:bg-amber-200"
               : "text-slate-400 cursor-default"
-          }`}
+            }`}
         >
           <Volume2 className="w-4 h-4 mb-0.5" />
           Mute

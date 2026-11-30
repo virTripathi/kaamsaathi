@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import Settings, get_settings
-from app.db import init_db, seed_demo_data
+from app.db import clear_all_data, init_db
 from app.logging_config import (
     configure_logging,
     get_logger,
@@ -334,7 +334,7 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
 
     @app.post("/api/demo/reset", response_model=DashboardSnapshot)
     def reset_demo() -> DashboardSnapshot:
-        seed_demo_data(settings.database_path, force=True)
+        clear_all_data(settings.database_path)
         return actions.get_dashboard_snapshot(settings.database_path)
 
     # Serve compiled React SPA from frontend_dist_dir when built

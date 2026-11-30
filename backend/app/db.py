@@ -1,7 +1,7 @@
-"""SQLite persistence layer, schema initialization, and realistic trade seed data."""
+"""SQLite persistence layer and schema initialization (starts clean with no hardcoded records)."""
 
 from contextlib import contextmanager
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 import sqlite3
 from typing import Iterator
@@ -35,7 +35,7 @@ def get_conn(db_path: str) -> Iterator[sqlite3.Connection]:
 
 
 def init_db(db_path: str) -> None:
-    """Create tables if needed and seed initial demo data when empty."""
+    """Create database tables if they do not yet exist."""
     with get_conn(db_path) as conn:
         conn.executescript(
             """
@@ -78,164 +78,16 @@ def init_db(db_path: str) -> None:
             );
             """
         )
-    seed_demo_data(db_path, force=False)
 
 
-def seed_demo_data(db_path: str, force: bool = False) -> None:
-    """Populate realistic electrician/plumber trade data for first-run experience."""
+def clear_all_data(db_path: str) -> None:
+    """Remove all appointments, transactions, customers, and dialogue sessions."""
     with get_conn(db_path) as conn:
-        if force:
-            conn.executescript(
-                """
-                DELETE FROM appointments;
-                DELETE FROM transactions;
-                DELETE FROM customers;
-                DELETE FROM dialogue_sessions;
-                """
-            )
-        else:
-            existing = conn.execute("SELECT COUNT(*) FROM customers").fetchone()[0]
-            if existing > 0:
-                return
-
-        now = now_ist()
-        today = now.date()
-        tomorrow = today + timedelta(days=1)
-        month_start = today.replace(day=1)
-        iso_now = now.isoformat()
-
-        # Keep monthly earned entries strictly inside current calendar month regardless of date.
-        day_a = min(today, month_start + timedelta(days=1))
-        day_b = min(today, month_start + timedelta(days=4))
-        day_c = min(today, month_start + timedelta(days=8))
-        day_d = min(today, month_start + timedelta(days=12))
-
-        customers = [
-            ("Ramesh Sharma", "9811011223", "Sector 14", iso_now),
-            ("Suresh Verma", "9820044556", "Indira Nagar", iso_now),
-            ("Anita Madam", "9876512340", "Gomti Nagar", iso_now),
-            ("Vikram Motor", "9910234567", "Transport Nagar", iso_now),
-            ("Mohan Kirana", "9711456789", "Main Market", iso_now),
-        ]
-        conn.executemany(
-            "INSERT INTO customers (name, phone, area, created_at) VALUES (?, ?, ?, ?)",
-            customers,
-        )
-
-        cust_ids = {
-            row["name"]: row["id"]
-            for row in conn.execute("SELECT id, name FROM customers").fetchall()
-        }
-
-        # Monthly earnings sum cleanly to ₹32,500 (₹1,500 earned today).
-        transactions = [
-            (
-                cust_ids["Anita Madam"],
-                "Anita Madam",
-                12000.0,
-                "earned",
-                "House full MCB & earthing rewiring",
-                f"{day_a.isoformat()}T18:30:00+05:30",
-                f"{day_a.isoformat()}T18:30:00+05:30",
-            ),
-            (
-                cust_ids["Vikram Motor"],
-                "Vikram Motor",
-                8500.0,
-                "earned",
-                "Submersible pump panel repair",
-                f"{day_b.isoformat()}T17:15:00+05:30",
-                f"{day_b.isoformat()}T17:15:00+05:30",
-            ),
-            (
-                cust_ids["Mohan Kirana"],
-                "Mohan Kirana",
-                6200.0,
-                "earned",
-                "Inverter & shop LED fitting",
-                f"{day_c.isoformat()}T16:00:00+05:30",
-                f"{day_c.isoformat()}T16:00:00+05:30",
-            ),
-            (
-                cust_ids["Ramesh Sharma"],
-                "Ramesh Sharma",
-                4300.0,
-                "earned",
-                "Bathroom geyser & mixer fitting",
-                f"{day_d.isoformat()}T14:20:00+05:30",
-                f"{day_d.isoformat()}T14:20:00+05:30",
-            ),
-            (
-                cust_ids["Suresh Verma"],
-                "Suresh Verma",
-                1500.0,
-                "earned",
-                "Morning AC socket replacement",
-                f"{today.isoformat()}T10:45:00+05:30",
-                f"{today.isoformat()}T10:45:00+05:30",
-            ),
-            # Pending dues (Udhaar / Baaki) total ₹3,700 (Ramesh starts at ₹0 pending for clean demo).
-            (
-                cust_ids["Suresh Verma"],
-                "Suresh Verma",
-                1200.0,
-                "pending",
-                "Hall switchboard & fan capacitor",
-                None,
-                f"{day_c.isoformat()}T19:00:00+05:30",
-            ),
-            (
-                cust_ids["Vikram Motor"],
-                "Vikram Motor",
-                2500.0,
-                "pending",
-                "3-phase starter winding check",
-                None,
-                f"{day_d.isoformat()}T18:10:00+05:30",
-            ),
-        ]
-        conn.executemany(
+        conn.executescript(
             """
-            INSERT INTO transactions (customer_id, customer_name, amount, type, note, settled_at, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-            """,
-            transactions,
-        )
-
-        # Leave tomorrow morning 10:00 AM open for clean demo booking of "Ramesh kal subah 10 baje".
-        appointments = [
-            (
-                cust_ids["Anita Madam"],
-                "Anita Madam",
-                today.isoformat(),
-                "11:30",
-                "Kitchen sink tap leak check",
-                "scheduled",
-                iso_now,
-            ),
-            (
-                cust_ids["Mohan Kirana"],
-                "Mohan Kirana",
-                today.isoformat(),
-                "16:30",
-                "Shop inverter MCB check",
-                "scheduled",
-                iso_now,
-            ),
-            (
-                cust_ids["Suresh Verma"],
-                "Suresh Verma",
-                tomorrow.isoformat(),
-                "15:00",
-                "Bedroom ceiling fan regulator change",
-                "scheduled",
-                iso_now,
-            ),
-        ]
-        conn.executemany(
+            DELETE FROM appointments;
+            DELETE FROM transactions;
+            DELETE FROM customers;
+            DELETE FROM dialogue_sessions;
             """
-            INSERT INTO appointments (customer_id, customer_name, scheduled_date, scheduled_time, task_note, status, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-            """,
-            appointments,
         )

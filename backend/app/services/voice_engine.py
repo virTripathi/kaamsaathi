@@ -18,8 +18,8 @@ from app.services import hinglish_nlu
 logger = get_logger(__name__)
 
 WHISPER_INITIAL_PROMPT = (
-    "Ramesh Sharma se kal subah 10 baje milna hai. "
-    "Suresh Verma se 800 rupaye lene baaki hain. "
+    "Kal subah 10 baje milna hai. "
+    "800 rupaye lene baaki hain. "
     "Is mahine kitni kamai hui? Kal mujhe kya kya kaam karna hai? Haan, kar do."
 )
 
@@ -318,7 +318,7 @@ class GeminiVoiceProvider(VoiceProvider):
             "}\n"
             "Rules:\n"
             "- If audio is silent, noisy gibberish, or ambiguous, use intent CLARIFY and confidence <= 0.35.\n"
-            "- Match fuzzy spoken names to Known customers when close (e.g., Rames -> Ramesh Sharma).\n"
+            "- Match fuzzy spoken names to Known customers when close in spelling.\n"
             "- Pending dues / udhaar / lene baaki = RECORD_PENDING_PAYMENT. Money received / de diye = RECORD_PAYMENT_RECEIVED.\n"
             "- Never invent amounts, names, or times that were not spoken."
             f"{extra_text}"

@@ -39,9 +39,8 @@ export function RecordsDrawer({
               key={key}
               type="button"
               onClick={() => onTabChange(key)}
-              className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                tab === key ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
-              }`}
+              className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${tab === key ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                }`}
             >
               {label}
             </button>
@@ -52,10 +51,10 @@ export function RecordsDrawer({
           type="button"
           onClick={onResetDemo}
           className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100"
-          title="Demo data reset karein"
+          title="Sabhi records clear karein"
         >
           <RotateCcw className="w-3 h-3" />
-          Reset
+          Clear All
         </button>
       </div>
 
@@ -73,11 +72,10 @@ export function RecordsDrawer({
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold text-slate-900">{appt.customer_name}</span>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                      appt.status === "completed"
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${appt.status === "completed"
                         ? "bg-emerald-100 text-emerald-800"
                         : "bg-indigo-100 text-indigo-800"
-                    }`}
+                      }`}
                   >
                     {appt.status}
                   </span>
@@ -125,11 +123,10 @@ export function RecordsDrawer({
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold text-slate-900">{tx.customer_name}</span>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                      tx.type === "pending"
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${tx.type === "pending"
                         ? "bg-amber-100 text-amber-900"
                         : "bg-emerald-100 text-emerald-800"
-                    }`}
+                      }`}
                   >
                     {tx.type === "pending" ? "Baaki" : "Kamai"}
                   </span>

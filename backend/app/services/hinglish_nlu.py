@@ -117,15 +117,6 @@ DEVANAGARI_WORD_MAP = {
     "डेढ़": "dedh",
     "ढाई": "dhai",
     "साढ़े": "sadhe",
-    "रमेश": "ramesh",
-    "सुरेश": "suresh",
-    "अनीता": "anita",
-    "विक्रम": "vikram",
-    "मोहन": "mohan",
-    "शर्मा": "sharma",
-    "वर्मा": "verma",
-    "मोटर": "motor",
-    "किराना": "kirana",
 }
 
 _CONSONANTS = {
@@ -169,6 +160,8 @@ STOP_WORDS = {
     "ke", "ka", "ki", "ne", "saath", "sath", "ghar", "customer", "customers", "appointment",
     "appointments", "schedule", "commitments", "commitment", "payment", "payments", "entry",
     "sabhi", "all", "total", "recorded", "abhi", "baje", "am", "pm",
+    "karlu", "kardo", "karloon", "karde", "dijiye", "lijiye", "chahiye",
+    "bhejo", "bhejna", "maalik", "sirf", "bas", "phir", "dobara",
 }
 
 

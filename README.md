@@ -22,8 +22,9 @@ Open **[http://localhost:3000](http://localhost:3000)** in Chrome/Edge/Safari, a
 1. **"Ramesh se kal subah 10 baje milna hai."** -> Asks confirmation before saving.
 2. **"Haan, kar do."** -> Saves appointment to SQLite and speaks confirmation.
 3. **"Ramesh se 800 rupaye lene baaki hain."** -> Confirms and updates Pending (*Baaki*).
-4. **"Is mahine kitni kamai hui?"** -> Queries ledger and speaks total recorded earnings (`₹32,500` seeded baseline).
-5. **"Kal mujhe kya kya kaam karna hai?"** -> Reads tomorrow's appointments in chronological order.
+4. **"Ramesh ne 800 rupaye de diye."** -> Settles pending due into Monthly Earnings (*Kamai*).
+5. **"Is mahine kitni kamai hui?"** -> Queries ledger and speaks total recorded earnings.
+6. **"Kal mujhe kya kya kaam karna hai?"** -> Reads tomorrow's appointments in chronological order.
 
 *(If testing in an environment without a microphone, click **Type** next to the mic button for text input and 1-tap sample commands.)*
 

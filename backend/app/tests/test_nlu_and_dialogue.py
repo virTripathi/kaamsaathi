@@ -80,6 +80,11 @@ def test_noise_and_whisper_hallucination_rejected() -> None:
 
 
 def test_end_to_end_appointment_confirmation_and_schedule_readout(client: TestClient) -> None:
+    # Fresh DB starts empty (no hardcoded customers or appointments)
+    dash_init = client.get("/api/dashboard").json()
+    assert dash_init["customers"] == []
+    assert dash_init["tomorrow_appointments_count"] == 0
+
     # Step 1: Speak appointment -> must ask confirmation before saving
     r1 = client.post(
         "/api/voice/text",
@@ -89,9 +94,8 @@ def test_end_to_end_appointment_confirmation_and_schedule_readout(client: TestCl
     d1 = r1.json()
     assert d1["state"] == "awaiting_confirmation"
     assert d1["pending_action"]["action_type"] == "CREATE_APPOINTMENT"
-    assert d1["pending_action"]["customer_name"] == "Ramesh Sharma"
+    assert d1["pending_action"]["customer_name"] == "Ramesh"
     assert d1["pending_action"]["time_24h"] == "10:00"
-    initial_tomorrow = d1["dashboard"]["tomorrow_appointments_count"]
 
     # Step 2: Voice confirmation -> writes to SQLite
     r2 = client.post("/api/voice/text", json={"session_id": "s1", "text": "Haan, kar do."})
@@ -99,7 +103,7 @@ def test_end_to_end_appointment_confirmation_and_schedule_readout(client: TestCl
     d2 = r2.json()
     assert d2["state"] == "saved"
     assert d2["pending_action"] is None
-    assert d2["dashboard"]["tomorrow_appointments_count"] == initial_tomorrow + 1
+    assert d2["dashboard"]["tomorrow_appointments_count"] == 1
 
     # Step 5: Query tomorrow schedule -> reads back chronologically
     r3 = client.post(
@@ -109,14 +113,14 @@ def test_end_to_end_appointment_confirmation_and_schedule_readout(client: TestCl
     assert r3.status_code == 200
     d3 = r3.json()
     assert d3["state"] == "answered"
-    assert "Ramesh Sharma" in d3["reply_text"]
+    assert "Ramesh" in d3["reply_text"]
     assert "subah 10 baje" in d3["reply_text"]
 
 
 def test_pending_payment_vs_earnings_separation_and_settlement(client: TestClient) -> None:
-    # Initial seeded monthly earnings = ₹32,500
+    # Fresh DB starts at ₹0 monthly earnings and ₹0 pending
     q1 = client.post("/api/voice/text", json={"session_id": "s2", "text": "Is mahine kitni kamai hui?"})
-    assert "32,500" in q1.json()["reply_text"]
+    assert "0 rupaye" in q1.json()["reply_text"]
 
     # Record pending payment from Ramesh (₹800)
     p1 = client.post(
@@ -127,17 +131,23 @@ def test_pending_payment_vs_earnings_separation_and_settlement(client: TestClien
     p2 = client.post("/api/voice/text", json={"session_id": "s2", "text": "Haan"})
     assert p2.json()["state"] == "saved"
     snap = p2.json()["dashboard"]
-    # Pending goes up by 800 (3700 -> 4500), monthly earnings MUST stay 32500!
-    assert snap["pending_total"] == 4500.0
-    assert snap["monthly_earnings"] == 32500.0
+    # Pending goes up by 800 (0 -> 800), monthly earnings MUST stay 0!
+    assert snap["pending_total"] == 800.0
+    assert snap["monthly_earnings"] == 0.0
 
     # Now Ramesh pays ₹800 -> settles pending and adds to monthly earnings!
     r1 = client.post("/api/voice/text", json={"session_id": "s2", "text": "Ramesh ne 800 rupaye de diye."})
     assert r1.json()["state"] == "awaiting_confirmation"
     r2 = client.post("/api/voice/confirm", json={"session_id": "s2", "decision": "confirm"})
     snap2 = r2.json()["dashboard"]
-    assert snap2["pending_total"] == 3700.0
-    assert snap2["monthly_earnings"] == 33300.0
+    assert snap2["pending_total"] == 0.0
+    assert snap2["monthly_earnings"] == 800.0
+
+    # Clear all data endpoint wipes DB cleanly back to empty
+    cleared = client.post("/api/demo/reset").json()
+    assert cleared["customers"] == []
+    assert cleared["monthly_earnings"] == 0.0
+    assert cleared["pending_total"] == 0.0
 
 
 def test_multi_turn_slot_completion_never_guesses(client: TestClient) -> None:
@@ -154,7 +164,7 @@ def test_multi_turn_slot_completion_never_guesses(client: TestClient) -> None:
     r2 = client.post("/api/voice/text", json={"session_id": "slot1", "text": "500 rupaye"})
     d2 = r2.json()
     assert d2["state"] == "awaiting_confirmation"
-    assert d2["pending_action"]["customer_name"] == "Suresh Verma"
+    assert d2["pending_action"]["customer_name"] == "Suresh"
     assert d2["pending_action"]["amount"] == 500.0
 
 
